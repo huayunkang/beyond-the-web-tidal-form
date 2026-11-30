@@ -35,3 +35,13 @@
 
 /* A shallow landscape field keeps the annotation attached to the sphere, above the baseline. */
 @media(max-height:450px) and (min-aspect-ratio:1.35/1){#indexSheet{--floor:max(3px,env(safe-area-inset-bottom))}.mapLabel{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:baseline;gap:1px 7px}.mapLabel h3{justify-self:end}.mapLabel em{justify-self:start}.mapLabel p,.mapLabel #enterAct{grid-column:1/-1;justify-self:center}.mapLabel #enterAct{min-height:32px}}
+
+/* The tint belongs to the selected world; it does not repaint the observing chamber. */
+@property --hueInk{syntax:"<color>";inherits:true;initial-value:#d7b7ce}
+#indexSheet{transition:--hueInk .55s ease-in-out}.atlasAtmosphere::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,color-mix(in srgb,var(--hueInk) 13%,transparent),transparent 61%);opacity:.78}
+#spaceStage .fm-orbits{color:color-mix(in srgb,var(--hueInk) 34%,#a6afc0)}
+.mapHeading .samplingCredit{display:block;margin-top:5px;color:#adaab2;font:400 11px/1.25 var(--sans);letter-spacing:.055em}.samplingDetail{margin:10px 0 7px;max-width:30em;color:#bab8c1;font:400 12px/1.6 var(--sans)}
+@media(max-height:650px) and (max-width:620px), (max-height:465px) and (min-aspect-ratio:1/1){.mapHeading .samplingCredit{display:none}}
+@media(prefers-reduced-motion:reduce){#indexSheet{transition:none}}
+
+#spaceStage .fm-orbits ellipse{stroke:currentColor}#spaceStage .fm-node[data-focus=true] .fm-far{stroke:color-mix(in srgb,var(--hueInk) 70%,#efe7e8)}

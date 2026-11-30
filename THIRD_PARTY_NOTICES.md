@@ -32,7 +32,12 @@ V1 的 r122 Verlet 布带已退出本版正式六幕；旧版原实现及其 MIT
 - [3DLettersMenuHover / 60871b7](https://github.com/codrops/3DLettersMenuHover/tree/60871b7427885160b3ffe395a9f1db010f272a03) 原版 MIT，只运行研究，未分发其字体/图片、SplitText 或交互动效代码。上述各仓的 MIT 不替代其中单独依赖和媒体的授权。本次新增展谱不分发 GSAP、Flip、商业字体、上游摄影或示例整站。
 - 六幅静帧与六段无声实景采样取自本作六幕，由本地浏览器取景。新现场的轨仪形、中文文案、六种观察动作、图像剪裁、焦点轨迹和实际场景接力为本次 AI 辅助编排，不将上游空间/动效算法称作全自研。
 
-## 现行版：六节点观测图谱
+## 上一版：六节点观测图谱
 本轮将委托方提供的概念图用于构图核对；没有将概念图或其裁剪作为网页图片、背景或贴图。六枚球形标记、近远弧线、轨道和换位路径由本地 SVG 与 JavaScript 实际计算，未引入新的第三方图、音视频、数学库或模型。场域与文字的版面重建、移动布点、界面串联和测试为 AI 辅助实现。实际实验的既有渲染引擎、着色器、字体许可见上文。
 - 现行入口沿用磁吸比例和可逆曲面开合的代码，保留 [MagneticButtons](licenses/Codrops-MagneticButtons-MIT.txt)、[ExpandingRoundedMenu](licenses/Codrops-ExpandingRoundedMenu-MIT.txt)、[Theodore](licenses/Codrops-Theodore-MIT.txt) 三份 MIT 许可。右上关闭符号与中心径向入场为本轮改造。
 - 上版的 3DCarousel 展板、ImageTilesMenu 四象限重组、六幅 WebP 和六支 MP4 已退出当前发布目录与交互链路；旧版记录和声明保留供溯源，不代表这些效果仍在运行。
+
+## 现行：世界门户 / Optical Fields
+- 六幕素材均取自本作正式实验的浏览器实录，不是网络图片、AI生成的场景图或六套并行实时实验。每个实验保留原采样；折射图版和离线光学电影是相同素材的派生品，不改变原有六幕及其素材的授权约束。
+- [three.js r180 · SphereGeometry](https://github.com/mrdoob/three.js/blob/r180/src/geometries/SphereGeometry.js)：借用单位球顶点参数化、网格分段与三角形索引；对应原版 MIT 声明随网页保留为 `licenses/three-MIT.txt`。单球共享解码、采样、局部折射、材料和部件生命周期为此次适配，不声称物理光线追踪。
+- [gl-transitions · 版本 22326e3](https://github.com/gl-transitions/gl-transitions/tree/22326e3d2099a0ccdbeeebd091d151182c2e7669)：穿越借鉴/移植 LensPush 五次运动曲线和 CircleOpen 柔边圆遮罩。原作者、MIT声明随 `licenses/gl-transitions-MIT.txt` 及实现保留。本作移动同一块动态表面，遮满后才交接真实实验；反向从当前实验帧回到轨道，不分发第三方面板、示例图片或播放器。

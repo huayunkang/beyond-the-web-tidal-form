@@ -33,3 +33,14 @@
 .fm-node[data-focus=false] .fm-far{stroke:#99a5b3;stroke-width:.83;opacity:.71}
 .fm-node[data-focus=false] .fm-near{opacity:.18}
 @media(min-width:621px){.fm-name{font-size:clamp(13px,1.15vw,18px)}.fm-roman{font-size:clamp(14px,1.15vw,18px)}}
+
+/* A portable optical element: one solid-angle capture beneath an etched rim. */
+.world-lens{position:relative;display:block;isolation:isolate;width:100%;height:100%;overflow:hidden;border-radius:50%;aspect-ratio:1;pointer-events:none;background:#1a2029}
+.fm-node>.world-lens{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(var(--fm-size)*.824);height:calc(var(--fm-size)*.824)}
+.world-lens>.wl-proof,.world-lens>.wl-field,.world-lens>.wl-decoder{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:cover;border:0;background:transparent;pointer-events:none}
+.world-lens>.wl-decoder,.world-lens>.wl-field{opacity:0}
+.world-lens>.wl-native,.world-lens>.wl-ready{opacity:1}
+.world-lens::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1px #d3d9e090,inset 0 0 0 2px #171c2436;pointer-events:none}
+.fm-orb{position:relative;z-index:2}.fm-label{z-index:3}.fm-node .fm-core{fill:none}
+.fm-node .fm-orb .fm-skin{opacity:.1}.fm-node .fm-orb .fm-wire{opacity:.05;stroke-width:.35}
+.fm-node[data-focus=true] .fm-orb .fm-wire{opacity:.04}.fm-node .fm-orb .fm-near{opacity:.3}

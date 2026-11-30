@@ -29,6 +29,7 @@ window.FieldMap=function(stage,{acts,reduced=false,onSelect=()=>{},onPeek=()=>{}
   const lab=newEl('span','fm-label',btn);newEl('span','fm-roman',lab).textContent=acts[i][2];newEl('span','fm-name',lab).textContent=acts[i][0];lab.setAttribute('aria-hidden','true');
   nodes.push(btn);orbs.push(graphic);
  }
+ const lenses=WorldLenses(nodes,{reduced:still});let holding=false;
  let W=0,H=0,spots=[],display=[],selected=0,drag=null,suspended=false,dead=false,anim=0,transition=null;
  let hovered=null,focused=null,mutePeekUntil=0,lastPeek=null,wheelAccum=0,wheelStamp=0,wheelLock=0,suppressClick=0;
  const now=()=>performance.now(), getSlot=i=>axes.indexOf(wrap(i-selected)), options={signal:ctl.signal};
@@ -42,15 +43,15 @@ window.FieldMap=function(stage,{acts,reduced=false,onSelect=()=>{},onPeek=()=>{}
   if(k>=1){transition=null;anim=0}}
  function tick(t){anim=0;if(dead||suspended)return;paint(t);if(transition)anim=requestAnimationFrame(tick)}
  function endMotion(){if(anim)cancelAnimationFrame(anim);anim=0;transition=null;if(spots.length){display=goals();display.forEach((p,i)=>place(i,p))}}
- function select(index,instant=false){if(dead||!Number.isFinite(+index)||!spots.length)return;const i=wrap(Math.round(index)),old=selected;
-  if(transition)paint(now());selected=i;ui();
+ function select(index,instant=false){if(dead||holding||!Number.isFinite(+index)||!spots.length)return;const i=wrap(Math.round(index)),old=selected;
+  if(transition)paint(now());selected=i;ui();lenses.select(i);
   if(i!==old){hovered=null;focused=null;mutePeekUntil=now()+(instant||still()?60:540);tellPeek();onSelect(i)}
   if(instant||still()||suspended||!display.length){endMotion();return}
   if(i===old)return;
   const diff=wrap(i-old);transition={from:display.map(p=>p.slice()),to:goals(),at:now(),ms:500,sign:diff===3?1:diff<3?1:-1};
   if(!anim)anim=requestAnimationFrame(tick);
  }
- function resize(){if(dead)return;const rect=stage.getBoundingClientRect();W=rect.width;H=rect.height;if(!W||!H)return;
+ function resize(){if(dead)return;W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;
   const mobile=W/H<.86,short=H<500&&!mobile;
   const xy=mobile?[[.50,.45],[.135,.347],[.365,.23],[.793,.276],[.861,.555],[.145,.685]]:
    [[.50,.48],[.155,.32],[.318,.22],[.755,.265],[.825,.59],[.24,.72]];
@@ -91,7 +92,7 @@ window.FieldMap=function(stage,{acts,reduced=false,onSelect=()=>{},onPeek=()=>{}
  map.addEventListener('pointerdown',down,options);map.addEventListener('pointermove',move,options);map.addEventListener('pointerup',up,options);map.addEventListener('pointercancel',up,options);
  map.addEventListener('pointerleave',e=>{if(drag&&!drag.moved&&e.pointerType==='mouse')drag=null},options);
  map.addEventListener('wheel',wheel,{...options,passive:false});
- const ro=new ResizeObserver(resize);ro.observe(stage);ui();resize();
- function suspend(on=true){if(dead)return;suspended=!!on;if(drag&&map.hasPointerCapture?.(drag.id))map.releasePointerCapture(drag.id);drag=null;hovered=focused=null;map.classList.remove('fm-held');background.style.transform='';tellPeek();endMotion()}
- return {index:()=>selected,select,resize,suspend,activeRect:()=>orbs[selected].getBoundingClientRect(),destroy(){if(dead)return;suspend(true);dead=true;ro.disconnect();ctl.abort();map.remove()}};
+ const ro=new ResizeObserver(resize);ro.observe(stage);ui();resize();lenses.select(selected);
+ function suspend(on=true){if(dead)return;suspended=!!on;lenses.suspend(on);if(drag&&map.hasPointerCapture?.(drag.id))map.releasePointerCapture(drag.id);drag=null;hovered=focused=null;map.classList.remove('fm-held');background.style.transform='';tellPeek();endMotion()}
+ return {index:()=>selected,select,resize,suspend,activeRect:()=>lenses.surface().getBoundingClientRect(),portalSurface:lenses.surface,holdPortal(on=true){holding=!!on;lenses.hold(on)},portalStats:lenses.stats,destroy(){if(dead)return;suspend(true);dead=true;ro.disconnect();ctl.abort();lenses.destroy();map.remove()}};
 };

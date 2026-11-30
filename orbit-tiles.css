@@ -1,8 +1,28 @@
-/* A single perforated plate. Behind the aperture is the actual exhibit canvas. */
-#entryTiles.orbit-host{position:fixed;inset:0;z-index:20;overflow:hidden;isolation:isolate;pointer-events:auto;--pulse-ink:#d8bdce}
+/* Movement belongs to the actual glass body. No poster grid and no auxiliary GL context. */
+#entryTiles.orbit-host{position:fixed;inset:0;z-index:20;overflow:hidden;isolation:isolate;pointer-events:auto;--portal-ink:#d8bdce}
 #entryTiles.orbit-host[hidden]{display:none!important;pointer-events:none}
-.orbit-host .pulsePlate{display:block;width:100%;height:100%;overflow:hidden}
-.orbit-host .pulseDark{fill:#0e1017}
-.orbit-host .pulseRings{fill:none;stroke:var(--pulse-ink);stroke-width:.8}
-.orbit-host .pulseR1{stroke:#f6ebdc;stroke-width:1.25}
-.orbit-host .pulseR3{stroke-dasharray:1 7}
+#indexSheet[data-passage=back] #entryTiles{pointer-events:none}
+.portalViewport,.portalCrop,.portalLensBed,.portalRails,.portalRail{position:absolute;pointer-events:none}
+.portalViewport{inset:0;overflow:hidden}
+.portalCrop{isolation:isolate;overflow:hidden;contain:layout paint}
+.portalCrop[data-live=true],.portalCrop[data-live=false]{background:#111621}
+.portalLensBed{left:50%;top:50%;width:var(--portal-d);height:var(--portal-d);transform:translate(-50%,-50%);transform-origin:center}
+.portalLensBed>.world-lens,.portalLensBed>.fm-orb{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;transform:none!important;margin:0!important;pointer-events:none}
+.portalLensBed>.fm-orb{--wire:#eeafce;--edge:#ce97b0;--ring:#b88ba5;--back:#996b88;--tone1:#26212b;--tone2:#1f1e28;--tone3:#1b1d26}
+.portalRails{transform:translate(-50%,-50%) rotate(-18deg)}
+.portalRail{inset:-2%;border:1px solid var(--portal-ink);border-radius:50%;opacity:.60}
+.portalRail:nth-child(2){inset:2% -6%;transform:rotate(28deg);opacity:.39}
+.portalRail:nth-child(3){inset:9% -10%;transform:rotate(-29deg);opacity:.33}
+.portalReturning .portalLensBed{display:none}
+.portalCrop>.portalScenePrint{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none;transform:none}
+#indexSheet[data-passage] .fm-orbits{transition:none;transform-origin:50% var(--focus-y,48%);transform:scale(calc(1 + 2.6 * var(--flight,0))) rotate(calc(-8deg * var(--flight,0)));opacity:calc(1 - .78 * var(--flight,0))}
+#indexSheet[data-passage] .fm-node:not([data-focus=true]){opacity:clamp(0,calc(1.18 - 2.00 * var(--flight,0)),1)}
+#indexSheet[data-passage=in]:not([data-cover=true]) :is(.mapHeading,.mapLabel,.mapFoot,#instruments){visibility:visible;pointer-events:none}
+#indexSheet[data-passage] :is(.mapFoot,#instruments,.mapHeading){opacity:clamp(0,calc(1 - 4 * var(--flight,0)),1)}
+#indexSheet[data-passage] .mapLabel :is(h3,em,p,button){--departure:2.30;opacity:clamp(0,calc(1.4 - var(--departure) * var(--flight,0)),1);translate:0 calc(7px * var(--flight,0))}
+#indexSheet[data-passage] .mapLabel em{--departure:2.9}
+#indexSheet[data-passage] .mapLabel p{--departure:4.1}
+#indexSheet[data-passage] .mapLabel button{--departure:5.8}
+/* The returning frame, not the old side gate, now reveals the atlas around its shrinking rim. */
+#indexSheet[data-passage=back] .spaceShell{clip-path:none!important;scale:none!important}
+.portalCrop>.portalScenePrint{inset:auto;left:50%;top:50%;width:var(--print-w);height:var(--print-h);transform:translate(-50%,-50%)}

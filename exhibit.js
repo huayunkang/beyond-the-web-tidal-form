@@ -26,6 +26,21 @@ function changeScene(i,low=false){scene?.dispose();api?.reset();act=i;age=0;fall
 function request(i,byTour=false){i=(i+acts.length)%acts.length;if(!byTour){mode='free';ended=false}let token=++rev;loadingAct=i;updateUI();if(i===act&&ready){pending=null;loadingAct=null;return}loader(i).then(()=>{if(token===rev){loadingAct=null;pending={i,low:false}}}).catch(e=>{if(token===rev){loadingAct=null;forceReason=e.message;pending={i,low:true}}})}
 function getStats(){let s=scene?.stats()||{};return {act,name:acts[act][0],mode,fps:+fps.toFixed(1),width:w,height:h,quality:tier,backend:fallback?'Canvas2D':backend,particles:0,...s,transition:warp?Math.min(1,warp.t/warp.d):null,muted:!sound.on,reduced,memory:{...memory},hasArtwork:!!api?.artwork,mark:{...mark},bands:[...bands],time,age,frame:frameNo,ready,sceneChanges,autoQuality:quality===null}}
 function readout(){if(!dialog.open||$('#meter').hidden)return;const s=getStats();const rows=[['后端',s.backend],['WebGPU',fact.webgpu],['实际绘制帧率',s.fps?s.fps+' fps':'采样中'],['像素缓冲',w+' × '+h],['模拟粒子',s.particles.toLocaleString()],['当前模块',s.module||'准备'],['规模',s.grid||'—'],['画质',['低','中','高'][tier]+(quality===null?' / 自动':' / 手动')]];$('#readings').replaceChildren(...rows.flatMap(([k,val])=>{const a=document.createElement('span'),b=document.createElement('b');a.textContent=k;b.textContent=val;return[a,b]}))}
+// Capture only a requested, freshly drawn frame. Reading between frames can produce a cleared WebGL buffer.
+let portalFrameRequest=null;
+function capturePortalFrame(){
+ if(!ready||document.hidden)return Promise.resolve(null);
+ portalFrameRequest?.(null);
+ return new Promise(resolve=>{let timer;const finish=value=>{clearTimeout(timer);if(portalFrameRequest===finish)portalFrameRequest=null;resolve(value)};
+  portalFrameRequest=finish;timer=setTimeout(()=>finish(null),350)});
+}
+function deliverPortalFrame(){
+ const finish=portalFrameRequest;if(!finish)return;
+ try{const src=fallback?simple:stage,scale=Math.min(1,1280/Math.max(src.width,src.height));
+  const c=document.createElement('canvas');c.width=Math.max(1,Math.round(src.width*scale));c.height=Math.max(1,Math.round(src.height*scale));
+  const ctx=c.getContext('2d');if(!ctx){finish(null);return}ctx.drawImage(src,0,0,c.width,c.height);finish(c)
+ }catch{finish(null)}
+}
 function tick(now){
  if(!alive||document.hidden)return;raf=requestAnimationFrame(tick);if(!ready)return;const mobile=innerWidth<720;
  const ceiling=unfocused?20:dialog.open&&dialog.dataset.state==='open'?24:reduced&&!input.down?24:(tier===0?30:60);const elapsed=(now-lastDraw)/1000;if(elapsed<1/ceiling-.0014)return;let dt=Math.min(.075,elapsed||1/60);lastDraw=now;time+=dt;if(!dialog.open||mode!=='tour')age+=dt;frameNo++;mark.energy*=Math.exp(-dt*(input.down?.38:.80));if(input.down)mark.energy=Math.max(mark.energy,.24);if(mode==='tour'&&!dialog.open&&!input.down&&!reduced){mark.x=.52+.23*Math.sin(age*.42+act);mark.y=.53+.16*Math.cos(age*.55);mark.energy=.34+.22*Math.sin(age*.7);mark.hue=.15+.09*Math.sin(time*.21)}
@@ -37,7 +52,7 @@ function tick(now){
  if(warp&&!fallback){api.capture(1);api.composite(warp.id,warp.t/warp.d,mark);warp.t+=dt;if(warp.t>=warp.d){warp=null;api.discard();api.three?.resetState()}}
  }catch(e){console.warn('渲染退至二维',e.message);forceReason='高级管线路径不可用。';warp=null;changeScene(act,true)}
  cpuMs=.92*cpuMs+.08*(performance.now()-drawStarted);input.dx=0;input.dy=0;measure+=elapsed;nframes++;if(measure>=1){fps=nframes/measure;nframes=0;measure=0;if(quality===null&&!dialog.open&&!warp&&!reduced&&!unfocused&&age>2&&time-lastQualityAt>10){let floor=mobile?28:36;slow=fps<floor?slow+1:0;fast=(tier===0?(fps>28.8&&cpuMs<10):fps>52)?fast+1:0;if(slow>=3&&tier>0){tier--;lastQualityAt=time;slow=fast=0;resize()}else if(fast>=12&&tier<(mobile?1:2)){tier++;lastQualityAt=time;slow=fast=0;resize()}}}
- window.EditionDraw(act,age,mark.energy,reduced,scene,memory);if(now-lastRead>300){lastRead=now;labels();readout()}if(mode==='tour'&&!dialog.open&&loadingAct===null&&!pending&&!warp&&age>durations[act]){if(act<acts.length-1)request(act+1,true);else{ended=true;mode='free';updateUI();toast('导览已抵达无限。仍可继续干预，或重返第一幕。')}}
+ window.EditionDraw(act,age,mark.energy,reduced,scene,memory);if(portalFrameRequest)deliverPortalFrame();if(now-lastRead>300){lastRead=now;labels();readout()}if(mode==='tour'&&!dialog.open&&loadingAct===null&&!pending&&!warp&&age>durations[act]){if(act<acts.length-1)request(act+1,true);else{ended=true;mode='free';updateUI();toast('导览已抵达无限。仍可继续干预，或重返第一幕。')}}
 }
 function pulse(x,y,strength){mark.x=x;mark.y=y;mark.energy=Math.min(1,Math.max(mark.energy,strength));mark.hue=.10+.47*x}
 for(const can of [stage,simple]){
@@ -49,7 +64,7 @@ for(const can of [stage,simple]){
  can.addEventListener('wheel',e=>{if(act===0||act===4){e.preventDefault();wheelZoom=Math.min(1,Math.max(-1,wheelZoom-e.deltaY*.0016))}},{passive:false});
  can.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();input.down=true;input.pressure=.7;pulse(input.x,input.y,.78);sound.ping(act,input.x)}if(['w','a','s','d'].includes(e.key.toLowerCase())){const dx=({a:-.06,d:.06})[e.key]||0,dy=({w:.06,s:-.06})[e.key]||0;input.x=Math.max(.1,Math.min(.9,input.x+dx));input.y=Math.max(.1,Math.min(.9,input.y+dy));input.dx+=dx;input.dy+=dy;pulse(input.x,input.y,.65)}});can.addEventListener('keyup',e=>{if(e.code==='Space')input.down=false});can.addEventListener('blur',()=>{input.down=false})
 }
-const atlas=FieldIndex({acts,dialog,buttons:all,current:()=>act,enter:request,reduced:()=>reduced});function closeIndex(){atlas.close()}
+const atlas=FieldIndex({acts,dialog,buttons:all,current:()=>act,enter:request,reduced:()=>reduced,captureFrame:capturePortalFrame});function closeIndex(){atlas.close()}
 document.querySelectorAll('.turn').forEach(b=>b.onclick=()=>request(act+1));
 $('#tour').onclick=()=>{if(mode==='tour'){mode='free';++rev;pending=null;loadingAct=null}else{mode='tour';ended=false;age=0;if(act!==0)request(0,true)}closeIndex();updateUI()};
 $('#sound').onclick=()=>{const on=sound.set(!sound.on);$('#sound').setAttribute('aria-pressed',String(on));$('#sound span').textContent=on?'声音开':'声音关';if(on)sound.ping(act,input.x)};
