@@ -23,7 +23,7 @@ V1 的 r122 Verlet 布带已退出本版正式六幕；旧版原实现及其 MIT
 - [FullscreenOverlayStyles](https://github.com/codrops/FullscreenOverlayStyles/tree/c8ec821c031a2de83a66909077b2c34b7f76f80a) 与 [MultiboxMenu](https://github.com/codrops/MultiboxMenu/tree/e4c5f887f2df0f7cf6c8534891a451e9258f7a71) 仅用于观察遮幅、退场和层次，未复制代码或素材，两者不是整仓 MIT。
 - 六幅 WebP 为本作六个既有实时场景的画布截帧（底层第三方技术见前表），不是第三方演示截图。目录编排、中文导览、图版构图、入口复位及触屏预览逻辑为本次 AI 辅助设计与实现；不加载外站图像、字体或统计服务。
 
-## 现行 FIELD ORBIT 空间展谱
+## 旧版 FIELD ORBIT 空间展架（8586c9d；非现行图谱）
 - [Codrops / 3DCarousel @ b18acdc](https://github.com/codrops/3DCarousel/tree/b18acdc8900f46302bf1601ace47eee87f418e1c) · [MIT 原声明](licenses/Codrops-3DCarousel-MIT.txt)：环面 rotateY/translateZ 的排列、反倾、速度推开与 120/14 弹簧；改为六件本作实景图版、离散聚焦和一条动态取景。
 - [Codrops / MagneticButtons @ b2ee8ac](https://github.com/codrops/MagneticButtons/tree/b2ee8ac9cd561e13198335cca5684fe1c31d543c) · [MIT 原声明](licenses/Codrops-MagneticButtons-MIT.txt)：保留 0.7 宽触发区、0.3 位移比例、0.1 插值和反向文字牵引，改为原创双椭圆轨仪。
 - [Codrops / ExpandingRoundedMenu @ 9f8174a](https://github.com/codrops/ExpandingRoundedMenu/tree/9f8174aaca176a0e4b31e1330f9049b45fd02758) · [MIT 原声明](licenses/Codrops-ExpandingRoundedMenu-MIT.txt)：采用同一时间轴逆向开合、盖层 1.1→1.0 的压缩与分段缓动，不采用其整站圆角菜单。
@@ -31,3 +31,8 @@ V1 的 r122 Verlet 布带已退出本版正式六幕；旧版原实现及其 MIT
 - [Codrops / ImageTilesMenu @ ed861a8](https://github.com/codrops/ImageTilesMenu/tree/ed861a855e5efa6ba68eb3153b2692ce8a6ec9e8) · [MIT 原声明](licenses/Codrops-ImageTilesMenu-MIT.txt)：保留原 2×2 象限、200% 背景定位、图块重挂接和 750ms/20ms FLIP 时序；原生浏览器动画替代需另行授权的 GSAP/Flip，接本作真实场景加载。
 - [3DLettersMenuHover / 60871b7](https://github.com/codrops/3DLettersMenuHover/tree/60871b7427885160b3ffe395a9f1db010f272a03) 原版 MIT，只运行研究，未分发其字体/图片、SplitText 或交互动效代码。上述各仓的 MIT 不替代其中单独依赖和媒体的授权。本次新增展谱不分发 GSAP、Flip、商业字体、上游摄影或示例整站。
 - 六幅静帧与六段无声实景采样取自本作六幕，由本地浏览器取景。新现场的轨仪形、中文文案、六种观察动作、图像剪裁、焦点轨迹和实际场景接力为本次 AI 辅助编排，不将上游空间/动效算法称作全自研。
+
+## 现行版：六节点观测图谱
+本轮将委托方提供的概念图用于构图核对；没有将概念图或其裁剪作为网页图片、背景或贴图。六枚球形标记、近远弧线、轨道和换位路径由本地 SVG 与 JavaScript 实际计算，未引入新的第三方图、音视频、数学库或模型。场域与文字的版面重建、移动布点、界面串联和测试为 AI 辅助实现。实际实验的既有渲染引擎、着色器、字体许可见上文。
+- 现行入口沿用磁吸比例和可逆曲面开合的代码，保留 [MagneticButtons](licenses/Codrops-MagneticButtons-MIT.txt)、[ExpandingRoundedMenu](licenses/Codrops-ExpandingRoundedMenu-MIT.txt)、[Theodore](licenses/Codrops-Theodore-MIT.txt) 三份 MIT 许可。右上关闭符号与中心径向入场为本轮改造。
+- 上版的 3DCarousel 展板、ImageTilesMenu 四象限重组、六幅 WebP 和六支 MP4 已退出当前发布目录与交互链路；旧版记录和声明保留供溯源，不代表这些效果仍在运行。

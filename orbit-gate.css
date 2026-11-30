@@ -24,3 +24,22 @@ body:is([data-act="0"],[data-act="3"],[data-act="4"]):not(.orbitIndexActive) #in
 body:is([data-act="0"],[data-act="3"],[data-act="4"]):not(.orbitIndexActive) .orbitFace::before{background:radial-gradient(ellipse,#f1e9d7d9 0%,#f5ecd6ba 42%,transparent 74%)}
 body:is([data-act="0"],[data-act="3"],[data-act="4"]):not(.orbitIndexActive) #indexKey.orbitControl .gateText{text-shadow:0 1px 2px #fffae7}
 body:is([data-act="0"],[data-act="3"],[data-act="4"]):not(.orbitIndexActive) .orbitWheel{filter:drop-shadow(0 1px 1px #fff8e9a6)}
+/* Observatory: same button, two engraved faces. The invisible end-stop is measured before flight. */
+:root{--gate-top:max(14px,2.5vh,env(safe-area-inset-top));--gate-side:max(18px,3.2vw,env(safe-area-inset-right))}
+body #indexSheet>.orbitEndpoint,body #indexSheet>#indexKey.orbitControl{position:fixed;inset:var(--gate-top) var(--gate-side) auto auto;width:var(--gate-w);height:var(--gate-h)}
+body #indexSheet>.orbitEndpoint{visibility:hidden;pointer-events:none}
+body #indexSheet>#indexKey.orbitControl{transform:translate(var(--gate-x,0px),var(--gate-y,0px));color:#ece7df}
+.orbitDial,.orbitPupil,.orbitFace::before{opacity:calc(1 - var(--gate-open,0))}
+.orbitWheel{position:absolute;top:50%;left:50%;width:var(--gate-wheel,57px);height:var(--gate-screen,44px);transform:translate(-50%,calc(-50% - (1 - var(--gate-open,0)) * 8px))}
+body #indexKey.orbitControl .gateText{position:absolute;top:calc(50% + 12px);opacity:calc(1 - var(--gate-open,0))}
+.observatoryShut{opacity:var(--gate-open,0)}
+.observatoryShut circle,.orbitWheel .observatoryShut path{fill:none;stroke:currentColor;stroke-width:.85;vector-effect:non-scaling-stroke}
+.orbitWheel .observatoryShut path{stroke-width:1.1}
+body #indexSheet>#indexKey[data-orbit=open]:focus-visible{outline:1px dotted #e4d1d8;outline-offset:-5px}
+@media(max-width:650px){:root{--gate-side:max(10px,env(safe-area-inset-right));--gate-top:max(10px,env(safe-area-inset-top));--gate-wheel:53px;--gate-screen:39px}}
+/* At rest the engraved circle is 60px (mobile: 42px), not the encompassing hit box. */
+
+body #indexSheet>#indexKey .orbitWheel{width:calc(var(--gate-wheel,57px) + var(--gate-open,0) * var(--gate-grow,33px));height:calc(var(--gate-screen,44px) + var(--gate-open,0) * var(--gate-rise,22px));filter:none}
+body #indexSheet>#indexKey[data-orbit=open]:focus-visible{outline:none}
+body #indexSheet>#indexKey:focus-visible .observatoryShut circle{stroke:#fff0d7;stroke-width:2}
+@media(max-width:650px){:root{--gate-grow:10px;--gate-rise:7px}}

@@ -19,6 +19,12 @@
     dial.append(svg('ellipse',{cx:30,cy:23,rx:22,ry:12,transform:'rotate(-32 30 23)','class':'outerArc'}),svg('ellipse',{cx:30,cy:23,rx:17,ry:8,transform:'rotate(29 30 23)','class':'innerArc'}));
     pupil.append(svg('path',{d:'M22 23H38M30 16V30','class':'sightMark'}),svg('circle',{cx:30,cy:23,r:2.8,'class':'sightCore'}));
     dial.append(svg('circle',{cx:48.7,cy:11.1,r:2.5,'class':'orbitBody'}));wheel.append(dial,pupil);
+    const shutter=svg('g',{'class':'observatoryShut'});
+    shutter.append(svg('circle',{cx:30,cy:22,r:20}),svg('path',{d:'M24.5 16.5L35.5 27.5M35.5 16.5L24.5 27.5'}));
+    wheel.append(shutter);
+    const endpoint=document.createElement('span');endpoint.className='orbitEndpoint';endpoint.setAttribute('aria-hidden','true');dialog.append(endpoint);
+    const home=key.parentElement;let dx=0,dy=0;
+    function measure(){if(!dialog.open)return;const a=home.getBoundingClientRect(),b=endpoint.getBoundingClientRect();dx=a.left+a.width/2-b.left-b.width/2;dy=a.top+a.height/2-b.top-b.height/2}
     const face=document.createElement('span');face.className='orbitFace';face.append(wheel,text);key.replaceChildren(face);
     const id='orbit-reveal-'+(++sequence),defs=svg('svg',{width:0,height:0,focusable:'false','aria-hidden':'true','class':'orbitDefs'});
     const d=svg('defs'),clip=svg('clipPath',{id,clipPathUnits:'objectBoundingBox'}),wave=svg('path');clip.append(wave);d.append(clip);defs.append(d);dialog.append(defs);
@@ -30,7 +36,7 @@
       if(px!==mx||py!==my)mf=requestAnimationFrame(magnet)
     }
     function aim(x,y){if(still()){x=y=0;px=py=0}mx=x;my=y;if(!mf)mf=requestAnimationFrame(magnet)}
-    function move(e){if(!focusMedia.matches||e.pointerType!=='mouse'||still())return;
+    function move(e){if(!focusMedia.matches||e.pointerType!=='mouse'||still()||goal||t>0)return;
       const rect=key.getBoundingClientRect(),x=e.clientX-(rect.x+rect.width/2),y=e.clientY-(rect.y+rect.height/2);
       if(Math.hypot(x,y)<rect.width*.7)aim(x*.3,y*.3);
       else if(mx!==0||my!==0)aim(0,0)
@@ -43,7 +49,10 @@
       const head=1-.5*a**5-.51*(1-(1-b)**3), control=1-a**5-.01*b;
       const height=.5*(1-(1-t)**3);
       wave.setAttribute('d','M1 '+(.5-height)+' H'+head+' Q'+control+' .5 '+head+' '+(.5+height)+' H1 Z');
-      const z=ease4(t);
+      const z=ease4(t), drift=1-z;
+      key.style.setProperty('--gate-x',(dx*drift).toFixed(2)+'px');
+      key.style.setProperty('--gate-y',(dy*drift).toFixed(2)+'px');
+      key.style.setProperty('--gate-open',z.toFixed(4));
       surface.style.clipPath=t===1?'none':'url(#'+id+')';
       // Keep the real 3D camera undisturbed once open: no perma-transform on the shell.
       surface.style.setProperty('--gate-cover-scale',(1+.1*(1-z)).toFixed(4));
@@ -51,7 +60,7 @@
       page.style.setProperty('--gate-scene-sat',(1-.60*z).toFixed(4));
       wheel.style.setProperty('--gate-angle',(z*132).toFixed(2)+'deg');
       key.dataset.orbit=String(goal===1?'open':'closed');
-      surface.dataset.gateTransit=t===0||t===1?'rest':'travel';
+      surface.dataset.gateTransit=t===goal?'rest':'travel';
     }
     function tick(now){af=0;if(dead)return;const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;
       t=still()?goal:clamp(t+(goal===1?1:-1)*dt/.79);paint();
@@ -59,14 +68,14 @@
       else {if(t===0){body.classList.remove('orbitIndexActive');onClosed()}}
     }
     function set(open,instant=false){if(dead)return;const next=open?1:0,previous=goal;goal=next;
-      if(next)body.classList.add('orbitIndexActive');
+      if(next){measure();reset();body.classList.add('orbitIndexActive')}paint();
       if(instant||still()){
         cancelAnimationFrame(af);af=0;const alreadyClosed=t===0&&previous===0;t=goal;paint();if(!t){body.classList.remove('orbitIndexActive');if(!alreadyClosed||dialog.open)onClosed()}return
       }
       if(t===goal){cancelAnimationFrame(af);af=0;paint();if(!goal&&previous!==goal){body.classList.remove('orbitIndexActive');onClosed()}return}
       if(!af){last=performance.now();af=requestAnimationFrame(tick)}else paint()
     }
-    window.addEventListener('pointermove',move,{passive:true});window.addEventListener('blur',reset);key.addEventListener('pointercancel',reset);paint();
-    return {set,destroy(){dead=true;cancelAnimationFrame(af);cancelAnimationFrame(mf);window.removeEventListener('pointermove',move);window.removeEventListener('blur',reset);key.removeEventListener('pointercancel',reset);body.classList.remove('orbitIndexActive');page.style.removeProperty('--gate-scene-scale');page.style.removeProperty('--gate-scene-sat');surface.style.removeProperty('--gate-cover-scale');surface.style.removeProperty('clip-path');delete surface.dataset.gateTransit;delete key.dataset.orbit;key.classList.remove('orbitControl');key.replaceChildren(...before);defs.remove()}}
+    function resized(){measure();paint()} window.addEventListener('resize',resized);window.addEventListener('pointermove',move,{passive:true});window.addEventListener('blur',reset);key.addEventListener('pointercancel',reset);paint();
+    return {set,destroy(){dead=true;window.removeEventListener('resize',resized);endpoint.remove();key.style.removeProperty('--gate-x');key.style.removeProperty('--gate-y');key.style.removeProperty('--gate-open');cancelAnimationFrame(af);cancelAnimationFrame(mf);window.removeEventListener('pointermove',move);window.removeEventListener('blur',reset);key.removeEventListener('pointercancel',reset);body.classList.remove('orbitIndexActive');page.style.removeProperty('--gate-scene-scale');page.style.removeProperty('--gate-scene-sat');surface.style.removeProperty('--gate-cover-scale');surface.style.removeProperty('clip-path');delete surface.dataset.gateTransit;delete key.dataset.orbit;key.classList.remove('orbitControl');key.replaceChildren(...before);defs.remove()}}
   }
 })();

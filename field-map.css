@@ -1,0 +1,35 @@
+/* The astronomical drawing is graphite on blue-black: no image, filter or raster mask. */
+#spaceStage .fm-map{position:absolute;inset:0;overflow:hidden;isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.fm-map.fm-held,.fm-map.fm-held .fm-node{cursor:grabbing}
+.fm-orbits{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;transform-origin:center;transition:transform .16s ease-out}
+.fm-orbits ellipse{fill:none;stroke:#87949e;stroke-width:.85;vector-effect:non-scaling-stroke}
+
+#spaceStage button.fm-node{position:absolute;top:var(--fm-y);left:var(--fm-x);width:max(44px,var(--fm-size));height:max(44px,var(--fm-size));min-width:44px;min-height:44px;padding:0;margin:0;transform:translate(-50%,-50%);display:grid;place-items:center;border:0;border-radius:50%;background:none;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;
+ --wire:#a3aebf;--edge:#98a6b3;--ring:#81909e;--back:#657689;--tone1:#1a212b;--tone2:#171e28;--tone3:#151c25;color:#c0c8d1}
+#spaceStage button.fm-node[data-focus=true]{--wire:#eeafce;--edge:#ce97b0;--ring:#b88ba5;--back:#996b88;--tone1:#26212b;--tone2:#1f1e28;--tone3:#1b1d26}
+#spaceStage button.fm-node:focus-visible{outline:1px dashed #d4b8cd;outline-offset:4px}
+.fm-orb{width:var(--fm-size);height:var(--fm-size);display:block;overflow:visible;pointer-events:none}
+.fm-orb path,.fm-orb circle:not(.fm-core){fill:none}
+.fm-tone1{stop-color:var(--tone1)}.fm-tone2{stop-color:var(--tone2)}.fm-tone3{stop-color:var(--tone3)}
+.fm-observer{stroke:var(--ring);stroke-width:.47}.fm-far{opacity:.43}.fm-near{opacity:.76}
+.fm-skin{stroke:var(--edge);stroke-width:.66;opacity:.88}
+.fm-wire{stroke-linejoin:round;stroke-linecap:round}.fm-front{stroke:var(--wire);stroke-width:.64;opacity:.94}
+.fm-back{stroke:var(--back);stroke-width:.47;opacity:.69}.fm-sighting{stroke:var(--ring);stroke-width:.6;opacity:.6}
+.fm-label{position:absolute;left:50%;top:calc(50% + var(--fm-size)*.5 + 4px);transform:translateX(-50%);display:flex;align-items:center;flex-direction:row;gap:.32em;white-space:nowrap;text-align:center;pointer-events:auto;color:#d3d8e1}
+.fm-roman{font:400 clamp(13px,1.1vw,20px)/1.04 var(--roman,Georgia,serif);letter-spacing:.055em}
+.fm-name{font:400 clamp(12px,.88vw,17px)/1.35 var(--song,serif);letter-spacing:.16em;text-indent:.16em}
+.fm-node[data-focus=true] .fm-label{visibility:hidden;pointer-events:none}
+@media(hover:hover){.fm-node[data-focus=false]:hover .fm-front{stroke:#d0dae9;stroke-width:.68}.fm-node[data-focus=false]:hover .fm-near{stroke:#d6dcea;opacity:1}.fm-node[data-focus=false]:hover .fm-label{color:#fff}}
+.fm-map[data-narrow=true] .fm-label{top:calc(50% + var(--fm-size)*.5 + 1px);gap:.28em}
+.fm-map[data-narrow=true] .fm-front{stroke-width:.72}
+.fm-map[data-short=true] .fm-label{gap:.22em;top:calc(50% + var(--fm-size)*.5 + 1px)}
+.fm-map[data-short=true] .fm-roman,.fm-map[data-short=true] .fm-name{font-size:11px}
+@media(prefers-reduced-motion:reduce){.fm-orbits{transition:none}}
+.fm-roman::after{content:"/";font:400 .84em/1 var(--roman,Georgia,serif);margin-left:.33em;opacity:.68}
+/* Optical hierarchy: one distinctly legible rim; rear coils stay quieter. */
+.fm-node[data-focus=true] .fm-far{stroke:#d6bcd0;stroke-width:1.02;opacity:.94}
+.fm-node[data-focus=true] .fm-near{opacity:.22}
+.fm-node[data-focus=true] .fm-front{stroke-width:.75;opacity:.93}
+.fm-node[data-focus=false] .fm-far{stroke:#99a5b3;stroke-width:.83;opacity:.71}
+.fm-node[data-focus=false] .fm-near{opacity:.18}
+@media(min-width:621px){.fm-name{font-size:clamp(13px,1.15vw,18px)}.fm-roman{font-size:clamp(14px,1.15vw,18px)}}
