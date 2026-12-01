@@ -1,11 +1,11 @@
 /* A projected spherical atlas. Coordinates are geographic marks in the exhibit, not scene thumbnails. */
 window.FieldMap=function(stage,{acts,reduced=false,onSelect=()=>{},onPeek=()=>{},onEnter=()=>{}}={}){
- const six=6,wrap=n=>(n%six+six)%six,rad=Math.PI/180,ns='http://www.w3.org/2000/svg';
+ const story=BeyondNarrative,six=story.order.length,wrap=n=>(n%six+six)%six,rad=Math.PI/180,ns='http://www.w3.org/2000/svg';
  const still=()=>typeof reduced==='function'?reduced():!!reduced;
  const newEl=(tag,cls,parent)=>{const n=document.createElement(tag);n.className=cls;parent.append(n);return n};
  const svg=(tag,attrs,parent)=>{const n=document.createElementNS(ns,tag);for(const k in attrs)n.setAttribute(k,attrs[k]);parent.append(n);return n};
  const map=newEl('div','fm-map',stage),background=svg('svg',{class:'fm-orbits','aria-hidden':'true',preserveAspectRatio:'none'},map);
- const anchor=stage.closest('#indexSheet')||stage, nodes=[],orbs=[], axes=[0,4,5,1,2,3], ctl=new AbortController();
+ const anchor=stage.closest('#indexSheet')||stage, nodes=[], axes=[0,4,5,1,2,3], ctl=new AbortController();
  const cuts=[[-28,39,17],[-64,-18,37],[21,48,12],[-43,25,51],[50,-19,-33],[10,75,45]];
  // Nine differently tilted wire hoops, in actual 3D. Depth-split paths keep rear ink subordinate to front ink.
  function curves(i){let front='',back='';const orient=[-48,33,77,-15,59,-72,9,-30,21],incline=[56,-67,39,66,56,45,-56,-51,71],extent=[.99,.86,.94,.80,.91,.84,.83,.98,.72];
@@ -17,8 +17,8 @@ window.FieldMap=function(stage,{acts,reduced=false,onSelect=()=>{},onPeek=()=>{}
    let prev=0;for(let j=1;j<pts.length;j++){const a=pts[j-1],b=pts[j],side=(a[2]+b[2])>=0?1:-1;
     const seg=(prev===side?'':'M'+a[0].toFixed(2)+' '+a[1].toFixed(2))+'L'+b[0].toFixed(2)+' '+b[1].toFixed(2);if(side===1)front+=seg;else back+=seg;prev=side}
   }return [back,front]}
- for(let i=0;i<six;i++){
-  const btn=newEl('button','fm-node',map);btn.type='button';btn.dataset.act=i;btn.dataset.focus='false';btn.setAttribute('aria-label','观察'+acts[i][2]+' '+acts[i][0]);btn.setAttribute('aria-pressed','false');
+ for(const i of story.order){
+  const btn=newEl('button','fm-node',map);btn.type='button';btn.dataset.act=i;btn.dataset.focus='false';btn.setAttribute('aria-label','观察'+story.roman(i)+' '+acts[i][0]);btn.setAttribute('aria-pressed','false');
   const graphic=svg('svg',{class:'fm-orb',viewBox:'-54 -54 108 108','aria-hidden':'true'},btn);
   const defs=svg('defs',{},graphic);const gradient=svg('radialGradient',{id:'fm-ink-'+i,cx:'37%',cy:'34%',r:'69%'},defs);
   for(const [offset,cl] of [['0%','fm-tone1'],['72%','fm-tone2'],['100%','fm-tone3']])svg('stop',{offset,class:cl},gradient);
@@ -26,29 +26,38 @@ window.FieldMap=function(stage,{acts,reduced=false,onSelect=()=>{},onPeek=()=>{}
   svg('circle',{r:40.3,fill:'url(#fm-ink-'+i+')',class:'fm-core'},graphic);
   const [back,front]=curves(i);svg('path',{d:back,class:'fm-wire fm-back'},graphic);svg('path',{d:front,class:'fm-wire fm-front'},graphic);
   svg('circle',{r:40.4,class:'fm-skin'},graphic);svg('path',{class:'fm-sighting',d:'M-53 0h3M50 0h3M0-53v3M0 50v3'},graphic);
-  const lab=newEl('span','fm-label',btn);newEl('span','fm-roman',lab).textContent=acts[i][2];newEl('span','fm-name',lab).textContent=acts[i][0];lab.setAttribute('aria-hidden','true');
-  nodes.push(btn);orbs.push(graphic);
+  const lab=newEl('span','fm-label',btn);newEl('span','fm-roman',lab).textContent=story.roman(i);newEl('span','fm-name',lab).textContent=acts[i][0];lab.setAttribute('aria-hidden','true');
+  nodes[i]=btn; // The decoder still indexes assets by stable scene ID.
  }
  const lenses=WorldLenses(nodes,{reduced:still});let holding=false;
- let W=0,H=0,spots=[],display=[],selected=0,drag=null,suspended=false,dead=false,anim=0,transition=null;
+ let W=0,H=0,spots=[],display=[],selected=story.order[0],feedback=null,drag=null,suspended=false,dead=false,anim=0,transition=null;
  let hovered=null,focused=null,mutePeekUntil=0,lastPeek=null,wheelAccum=0,wheelStamp=0,wheelLock=0,suppressClick=0;
- const now=()=>performance.now(), getSlot=i=>axes.indexOf(wrap(i-selected)), options={signal:ctl.signal};
+ const now=()=>performance.now(), getSlot=i=>axes.indexOf(wrap(story.rank(i)-story.rank(selected))), options={signal:ctl.signal};
  // At act III focus, satellite order is I, II, IV, V, VI.
  function goals(){return nodes.map((_,i)=>spots[getSlot(i)])}
  function tellPeek(){const pick=suspended||drag||now()<mutePeekUntil?null:(hovered??focused);const next=pick===selected?null:pick;if(next!==lastPeek){lastPeek=next;onPeek(next)}}
- function ui(){nodes.forEach((el,i)=>{const center=i===selected;el.dataset.focus=String(center);el.setAttribute('aria-pressed',String(center));el.setAttribute('aria-label',(center?'进入':'观察')+acts[i][2]+' '+acts[i][0]);el.style.zIndex=center?'2':'1'})}
+ function ui(){nodes.forEach((el,i)=>{const center=i===selected;el.dataset.focus=String(center);el.setAttribute('aria-pressed',String(center));el.setAttribute('aria-label',(center?'进入':'观察')+story.roman(i)+' '+acts[i][0]);el.style.zIndex=center?'2':'1'})}
  function place(i,p){const el=nodes[i];el.style.setProperty('--fm-x',p[0].toFixed(2)+'px');el.style.setProperty('--fm-y',p[1].toFixed(2)+'px');el.style.setProperty('--fm-size',p[2].toFixed(2)+'px')}
+ // The thin second orbit carries form V back toward the seed plate III. Endpoints track the live layout.
+ function traceFeedback(){
+  if(!feedback||!display.length)return;
+  const [x,y,r]=display[4],[u,v,z]=display[2],dx=u-x,dy=v-y,d=Math.hypot(dx,dy);
+  if(d<1)return;const nx=-dy/d,ny=dx/d,bend=Math.min(W,H)*.095;
+  const a=x+dx/d*r*.53,b=y+dy/d*r*.53,c=u-dx/d*z*.56,e=v-dy/d*z*.56;
+  feedback.setAttribute('d',`M ${a} ${b} Q ${(a+c)/2+nx*bend} ${(b+e)/2+ny*bend} ${c} ${e}`);
+  feedback.dataset.active=String(selected===4||selected===2||selected===5);
+ }
  function paint(t){if(!transition)return;const k=Math.min(1,(t-transition.at)/transition.ms),v=k*k*(3-2*k),bend=Math.sin(v*Math.PI);
-  display=transition.to.map((end,i)=>{const a=transition.from[i],dx=end[0]-a[0],dy=end[1]-a[1],curve=transition.sign*(i===selected?.19:.11);return[a[0]+dx*v-dy*curve*bend,a[1]+dy*v+dx*curve*bend,a[2]+(end[2]-a[2])*v]});display.forEach((p,i)=>place(i,p));
+  display=transition.to.map((end,i)=>{const a=transition.from[i],dx=end[0]-a[0],dy=end[1]-a[1],curve=transition.sign*(i===selected?.19:.11);return[a[0]+dx*v-dy*curve*bend,a[1]+dy*v+dx*curve*bend,a[2]+(end[2]-a[2])*v]});display.forEach((p,i)=>place(i,p));traceFeedback();
   if(k>=1){transition=null;anim=0}}
  function tick(t){anim=0;if(dead||suspended)return;paint(t);if(transition)anim=requestAnimationFrame(tick)}
- function endMotion(){if(anim)cancelAnimationFrame(anim);anim=0;transition=null;if(spots.length){display=goals();display.forEach((p,i)=>place(i,p))}}
+ function endMotion(){if(anim)cancelAnimationFrame(anim);anim=0;transition=null;if(spots.length){display=goals();display.forEach((p,i)=>place(i,p));traceFeedback()}}
  function select(index,instant=false){if(dead||holding||!Number.isFinite(+index)||!spots.length)return;const i=wrap(Math.round(index)),old=selected;
   if(transition)paint(now());selected=i;ui();lenses.select(i);
   if(i!==old){hovered=null;focused=null;mutePeekUntil=now()+(instant||still()?60:540);tellPeek();onSelect(i)}
   if(instant||still()||suspended||!display.length){endMotion();return}
   if(i===old)return;
-  const diff=wrap(i-old);transition={from:display.map(p=>p.slice()),to:goals(),at:now(),ms:500,sign:diff===3?1:diff<3?1:-1};
+  const diff=wrap(story.rank(i)-story.rank(old));transition={from:display.map(p=>p.slice()),to:goals(),at:now(),ms:500,sign:diff===3?1:diff<3?1:-1};
   if(!anim)anim=requestAnimationFrame(tick);
  }
  function resize(){if(dead)return;W=stage.clientWidth;H=stage.clientHeight;if(!W||!H)return;
@@ -65,6 +74,11 @@ window.FieldMap=function(stage,{acts,reduced=false,onSelect=()=>{},onPeek=()=>{}
   for(const [k,alpha] of [[.27,.19],[.41,.20],[.55,.22],[.70,.23],[.85,.24],[1,.26]]){
    svg('ellipse',{cx:c[0],cy:c[1],rx:rx*k,ry:ry*k,transform:'rotate(-17 '+c[0]+' '+c[1]+')',opacity:alpha},background);
   }
+  const rot='rotate(-17 '+c[0]+' '+c[1]+')';
+  svg('ellipse',{cx:c[0],cy:c[1],rx:rx*.85,ry:ry*.85,transform:rot,pathLength:120,class:'fm-drift'},background);
+  const defs=svg('defs',{},background),tip=svg('marker',{id:'fm-return-tip',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:8,markerHeight:8,orient:'auto'},defs);
+  svg('path',{d:'M1 1L8 5L1 9',fill:'none',stroke:'#dab7a7','stroke-width':1.5},tip);
+  feedback=svg('path',{class:'fm-feedback','marker-end':'url(#fm-return-tip)'},background);
   map.dataset.narrow=String(mobile);map.dataset.short=String(short);endMotion();
  }
  function down(e){if(suspended||dead||drag||!e.isPrimary||e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,el:e.target.closest('.fm-node'),moved:false}}
@@ -77,12 +91,12 @@ window.FieldMap=function(stage,{acts,reduced=false,onSelect=()=>{},onPeek=()=>{}
  function up(e){if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;map.classList.remove('fm-held');background.style.transform='';
   if(map.hasPointerCapture?.(e.pointerId))map.releasePointerCapture(e.pointerId);
   if(d.moved){suppressClick=now()+340;const x=e.clientX-d.x,y=e.clientY-d.y,v=Math.abs(x)>Math.abs(y)*.68?x:y;
-   if(e.type!=='pointercancel'&&Math.abs(v)>=Math.min(75,Math.max(28,W*.087)))select(selected-Math.sign(v));}
+   if(e.type!=='pointercancel'&&Math.abs(v)>=Math.min(75,Math.max(28,W*.087)))select(story.order[wrap(story.rank(selected)-Math.sign(v))]);}
   tellPeek()
  }
  function wheel(e){if(dead||suspended||drag||e.ctrlKey)return;e.preventDefault();let d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(e.deltaMode===1)d*=16;else if(e.deltaMode===2)d*=H;
   const t=now();if(t<wheelLock)return;if(t-wheelStamp>140||Math.sign(d)!==Math.sign(wheelAccum))wheelAccum=0;wheelStamp=t;wheelAccum+=d;
-  if(Math.abs(wheelAccum)>30){select(selected+Math.sign(wheelAccum));wheelLock=t+350;wheelAccum=0}}
+  if(Math.abs(wheelAccum)>30){select(story.order[wrap(story.rank(selected)+Math.sign(wheelAccum))]);wheelLock=t+350;wheelAccum=0}}
  nodes.forEach((el,i)=>{el.addEventListener('pointerenter',e=>{if(e.pointerType==='touch'||now()<mutePeekUntil)return;hovered=i;tellPeek()},options);
   el.addEventListener('pointerleave',()=>{if(hovered===i)hovered=null;tellPeek()},options);
   el.addEventListener('focus',()=>{if(now()<mutePeekUntil)return;focused=i;tellPeek()},options);

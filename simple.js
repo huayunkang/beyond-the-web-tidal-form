@@ -97,14 +97,14 @@
     function paint(){
       ctx.globalAlpha=1;ctx.fillStyle=background;ctx.fillRect(0,0,w,h);
     }
-    function configure(q){
+    function configure(q,origin){
       if(drift||mesh)return;
       if(id===0){
         const n=q===0?760:q===1?1030:1360,seed=new Float32Array(n*3);
         for(let i=0;i<seed.length;i++)seed[i]=rng();
         drift={n,seed};
       }else if(id===1){
-        const n=q===0?430:q===1?610:780,x=new Float32Array(n),y=x.slice(),phase=x.slice();
+        const rng=random(32908^(origin>>>0)),n=q===0?430:q===1?610:780,x=new Float32Array(n),y=x.slice(),phase=x.slice();
         for(let i=0;i<n;i++){x[i]=rng();y[i]=rng();phase[i]=rng()*TAU}
         drift={n,x,y,phase,vx:new Float32Array(W*H),vy:new Float32Array(W*H)};
       }else mesh=makeMesh(id,q>0);
@@ -133,10 +133,14 @@
       ctx.globalAlpha=1;
     }
     function flow(f,m,dt,rebuild){
-      const {n,x,y,phase,vx,vy}=drift,input=f.input||{},press=!!input.down,reduce=!!f.reduced;
+      const {n,x,y,phase,vx,vy}=drift,reduce=!!f.reduced;
+      const demo=f.auto&&!reduce&&!f.input?.down&&f.age>2.3&&f.age<7;
+      const a=3.88+3.84*(f.age-2.3)/4.7,da=3.84*dt/4.7;
+      const input=demo?{down:true,x:.5+.24*Math.cos(a),y:.49+.27*Math.sin(a),dx:-.24*Math.sin(a)*da,dy:.27*Math.cos(a)*da}:f.input||{},press=!!input.down;
       if(rebuild)paint();
       const mag=clip(dt*60,0,2.2),x0=input.x??.5,y0=input.y??.5;
       const dx=clip(input.dx||0,-.06,.06),dy=clip(input.dy||0,-.06,.06),t=reduce?0:time*.61;
+      if(press)BeyondInheritance.stroke(f.memory,x0,y0,Math.hypot(dx,dy),dt);
       for(let j=0,k=0;j<H;j++)for(let i=0;i<W;i++,k++){
         const u=i/(W-1),v=j/(H-1),x=u-x0,y=v-y0,weight=press?Math.exp(-48*(x*x+y*y)):0;
         const a=(u-.5)*1.14,b=v-.51,r=Math.hypot(a,b);
@@ -214,7 +218,7 @@
     const render=f=>{
       if(!active)return;
       const input=f.input||{},dt=clip(f.dt??1/60,0,.042),tool=input.down,mark=f.mark||{},reduced=!!f.reduced;
-      configure(clip(f.quality??1,0,2));const rebuild=sceneSize(),m=Math.min(w,h);
+      configure(clip(f.quality??1,0,2),f.memory?.origin);const rebuild=sceneSize(),m=Math.min(w,h);
       time+=dt;
       const px=input.x??moveX,py=input.y??moveY;
       if(tool){spinX=clip(spinX+(px-moveX)*3.7,-1.4,1.4);spinY=clip(spinY+(py-moveY)*2.55,-.97,.97);}
@@ -236,7 +240,7 @@
     return {render,stats(){return {module:signatures[id],particles:drift?.n||0,
       grid:id===1?'24×17 速度网格':mesh?mesh.grid+'×'+mesh.columns+' 网格':id===0?'36 股点列':'待绘制',
       vertices:mesh?.n||0,constraints:mesh?.links.length||0,displacement:distance,velocity:speed,grabbed:!!grip,
-      backend:'Canvas 2D'}},
+      backend:'Canvas2D'}},
       dispose(){active=false;drift=null;mesh=null;grip=null;background=null;}
     };
   };
