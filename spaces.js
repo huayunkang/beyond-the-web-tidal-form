@@ -27,12 +27,15 @@ float c=cos(side),s=sin(side);vec3 v=vec3(c*p.x-s*p.z,p.y,s*p.x+c*p.z);
 v=vec3(v.x,cos(tilt)*v.y-sin(tilt)*v.z,sin(tilt)*v.y+cos(tilt)*v.z);
 gl_Position=proj*vec4(v-vec3(0.,0.,distanceZ),1.);nrm=normal;pos=point;pos2=ref;material=mat;}`;
 const mf=`#version 300 es
-precision highp float;in vec3 nrm,pos;in vec2 pos2;flat in float material;uniform sampler2D inscription;uniform float shadow,side;out vec4 col;
+precision highp float;in vec3 nrm,pos;in vec2 pos2;flat in float material;uniform sampler2D inscription,field;uniform float shadow,side,hasField,recipe;out vec4 col;
 float hash(vec2 x){return fract(sin(dot(x,vec2(12.9898,78.233)))*43758.545);}
 void main(){if(shadow>.5){col=vec4(.38,.46,.445,1);return;}vec3 n=normalize(nrm);vec3 ivory=vec3(.94,.87,.72), blue=vec3(.055,.23,.33),bronze=vec3(.79,.29,.095);
 vec3 base=material<.5?ivory:material<1.5?blue:material<2.5?bronze:material<3.5?vec3(.18,.35,.43):vec3(.95,.70,.38);
 float lit=max(dot(n,normalize(vec3(-.44,.78,.64))),0.);float line=pow(.5+.5*sin(105.*pos.y+4.*sin(pos.x*3.2)+pos.z*7.),5.);
 float grain=hash(floor(gl_FragCoord.xy))-.5;vec3 color=base*(.60+.39*lit)+vec3(.012,.035,.047)*(1.-lit);
+vec2 sampleAt=pos2*vec2(.17,.34)+.5;
+float ridge=hasField>.5?texture(field,clamp(sampleAt,.001,.999)).g:recipe*.22*(.5+.5*cos(pos.y*53.+8.*sin(pos.x*4.+recipe*7.)));
+color=mix(color,material<.5?blue:ivory,clamp(ridge*1.55,0.,.64)*(.42+.58*smoothstep(.1,.8,n.z)));
 color+=(.023*grain-.016*line)*(material<.5?1.:.44);float spec=pow(max(dot(n,normalize(vec3(-.1,.6,1.))),0.),16.);color+=vec3(.18,.14,.075)*spec;
 float ink=texture(inscription,pos2*vec2(.204,.41)+.5).a*smoothstep(.65,.9,n.z);
 color=mix(color,material<.5?blue:ivory,ink*.91);col=vec4(color,1.);}`;
@@ -61,10 +64,10 @@ function perspective(aspect,half){const near=.1,far=50,top=near*half,bottom=-top
  const x=2*near/(right-left),y=2*near/(top-bottom),a=(right+left)/(right-left),b=(top+bottom)/(top-bottom),c=-(far+near)/(far-near),d=-2*far*near/(far-near);
  return new Float32Array([x,0,0,0,0,y,0,0,a,b,c,-1,0,0,d,0]);}
 scenes.perception=api=>{const gl=api.gl,bg=program(api,vert,back),obj=program(api,mv,mf),glyph=atlas(gl,0),vao=gl.createVertexArray(),vbo=gl.createBuffer(),data=eyeMesh();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);let offset=0;[3,3,2,1].forEach((n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,36,offset*4);offset+=n});gl.bindVertexArray(null);
- let angle=0,target=0,tilt=.015,vertical=.015,user=false,draws=0;return {render(f){api.reset();const input=f.input;let dx=input.dx||0,dy=input.dy||0;if(input.down||Math.abs(dx)+Math.abs(dy)>.00001){target=clamp(target+dx*3.4,-.99,.99);vertical=clamp(vertical+dy*.62,-.25,.28);user=true}
- if(f.auto&&!input.down)target=.72*(.5-.5*Math.cos(f.age*.61));else if(!user)target=f.reduced?0:.032*Math.sin(f.age*.48);angle+=(target-angle)*(1.-Math.exp(-10*f.dt));tilt+=(vertical-tilt)*(1.-Math.exp(-10*f.dt));const aspect=f.width/f.height;
+ let angle=0,target=0,tilt=.015,vertical=.015,user=false,draws=0,recipe=0;return {render(f){api.reset();const input=f.input;if(!draws){angle=target=f.memory.view||0;user=!!target;recipe=BeyondInheritance.grain(f.memory)}let dx=input.dx||0,dy=input.dy||0;if(input.down||Math.abs(dx)+Math.abs(dy)>.00001){target=clamp(target+dx*3.4,-.99,.99);vertical=clamp(vertical+dy*.62,-.25,.28);user=true}
+ if(f.auto&&!input.down&&!user)target=.72*(.5-.5*Math.cos(f.age*.61));else if(!user)target=f.reduced?0:.032*Math.sin(f.age*.48);angle+=(target-angle)*(1.-Math.exp(-10*f.dt));f.memory.view=angle;tilt+=(vertical-tilt)*(1.-Math.exp(-10*f.dt));const aspect=f.width/f.height;
  gl.useProgram(bg.p);gl.uniform2f(bg.u.size,f.width,f.height);gl.uniform1f(bg.u.side,angle);gl.uniform1f(bg.u.tilt,tilt);api.triangle(bg.p);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearDepth(1);gl.clear(gl.DEPTH_BUFFER_BIT);
- gl.useProgram(obj.p);gl.bindVertexArray(vao);gl.uniformMatrix4fv(obj.u.proj,false,perspective(aspect,Math.max(.26,.353/aspect)));gl.uniform1f(obj.u.distanceZ,8+Math.abs(angle)*1.85);gl.uniform1f(obj.u.side,angle);gl.uniform1f(obj.u.tilt,tilt);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,glyph);gl.uniform1i(obj.u.inscription,0);gl.uniform1f(obj.u.shadow,1);gl.drawArrays(gl.TRIANGLES,0,data.length/9);gl.uniform1f(obj.u.shadow,0);gl.drawArrays(gl.TRIANGLES,0,data.length/9);gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(null);draws++;},stats:()=>({module:'视差建筑 / 单视点空间配准',grid:'15 个异深度构件',viewAngle:+(angle*180/Math.PI).toFixed(2),viewTilt:+tilt.toFixed(3),draws}),dispose(){gl.deleteTexture(glyph);gl.deleteBuffer(vbo);gl.deleteVertexArray(vao);gl.deleteProgram(bg.p);gl.deleteProgram(obj.p)}}};
+ gl.useProgram(obj.p);gl.bindVertexArray(vao);gl.uniformMatrix4fv(obj.u.proj,false,perspective(aspect,Math.max(.26,.353/aspect)));gl.uniform1f(obj.u.distanceZ,8+Math.abs(angle)*1.85);gl.uniform1f(obj.u.side,angle);gl.uniform1f(obj.u.tilt,tilt);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,glyph);gl.uniform1i(obj.u.inscription,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,api.field||glyph);gl.uniform1i(obj.u.field,1);gl.uniform1f(obj.u.hasField,api.field?1:0);gl.uniform1f(obj.u.recipe,recipe);gl.activeTexture(gl.TEXTURE0);gl.uniform1f(obj.u.shadow,1);gl.drawArrays(gl.TRIANGLES,0,data.length/9);gl.uniform1f(obj.u.shadow,0);gl.drawArrays(gl.TRIANGLES,0,data.length/9);gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(null);draws++;},stats:()=>({module:'视差建筑 / 单视点空间配准',grid:'15 个异深度构件',fieldTexture:!!api.field,fieldGrain:recipe,viewAngle:+(angle*180/Math.PI).toFixed(2),viewTilt:+tilt.toFixed(3),draws}),dispose(){gl.deleteTexture(glyph);gl.deleteBuffer(vbo);gl.deleteVertexArray(vao);gl.deleteProgram(bg.p);gl.deleteProgram(obj.p)}}};
 
 const space=frag(`
 uniform vec2 size,hand;uniform vec3 bands;uniform vec4 archive;uniform float travel,turn,order,limit,withPrint,artAspect;uniform sampler2D plate,seal;

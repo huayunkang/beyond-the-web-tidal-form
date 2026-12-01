@@ -18,7 +18,7 @@ window.BeyondGPU=canvas=>{
  }
  // Persistent one-frame artwork proof (not a screenshot of DOM); single texture reused.
  let artwork=null,artAspect=1,artW=0,artH=0;
- function remember(){if(!plates[0])return;const width=Math.max(1,Math.round(w*Math.min(1,768/Math.max(w,h)))),height=Math.max(1,Math.round(h*Math.min(1,768/Math.max(w,h))));
+ function remember(source){if(source){if(!artwork)artwork=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,artwork);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,withAlpha?gl.RGBA:gl.RGB,withAlpha?gl.RGBA:gl.RGB,gl.UNSIGNED_BYTE,source);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);artW=source.width;artH=source.height;artAspect=artW/artH;return}if(!plates[0])return;const width=Math.max(1,Math.round(w*Math.min(1,768/Math.max(w,h)))),height=Math.max(1,Math.round(h*Math.min(1,768/Math.max(w,h))));
   const draw=gl.createFramebuffer(),read=gl.createFramebuffer();if(!artwork)artwork=gl.createTexture();
   try{gl.bindTexture(gl.TEXTURE_2D,artwork);if(artW!==width||artH!==height){gl.texImage2D(gl.TEXTURE_2D,0,withAlpha?gl.RGBA8:gl.RGB8,width,height,0,withAlpha?gl.RGBA:gl.RGB,gl.UNSIGNED_BYTE,null);artW=width;artH=height}
   for(const k of [gl.TEXTURE_MAG_FILTER,gl.TEXTURE_MIN_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
@@ -26,5 +26,8 @@ window.BeyondGPU=canvas=>{
   gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,draw);gl.framebufferTexture2D(gl.DRAW_FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,artwork,0);
   gl.blitFramebuffer(0,0,w,h,0,0,width,height,gl.COLOR_BUFFER_BIT,gl.LINEAR);artAspect=w/h;
   }finally{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(draw);gl.deleteFramebuffer(read);reset()}}
- return {get artwork(){return artwork},get artAspect(){return artAspect},remember,gl,program,triangle,reset,capture,composite,discard,tint,dispose(){discard();if(artwork)gl.deleteTexture(artwork);passages.forEach(p=>gl.deleteProgram(p));gl.deleteVertexArray(vao)}}
+ let field=null;
+ function retainField(t){if(field&&field!==t)gl.deleteTexture(field);field=t}
+ function forgetArtwork(){if(artwork)gl.deleteTexture(artwork);artwork=null;artW=artH=0;artAspect=1;retainField(null)}
+ return {get field(){return field},retainField,forgetArtwork,get artwork(){return artwork},get artAspect(){return artAspect},remember,gl,program,triangle,reset,capture,composite,discard,tint,dispose(){discard();forgetArtwork();passages.forEach(p=>gl.deleteProgram(p));gl.deleteVertexArray(vao)}}
 };

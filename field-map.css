@@ -44,3 +44,9 @@
 .fm-orb{position:relative;z-index:2}.fm-label{z-index:3}.fm-node .fm-core{fill:none}
 .fm-node .fm-orb .fm-skin{opacity:.1}.fm-node .fm-orb .fm-wire{opacity:.05;stroke-width:.35}
 .fm-node[data-focus=true] .fm-orb .fm-wire{opacity:.04}.fm-node .fm-orb .fm-near{opacity:.3}
+/* A current on the existing orbit; the delicate return arrow joins V to III rather than inventing a seventh node. */
+#spaceStage .fm-orbits .fm-drift{opacity:.66;stroke:#c4bfc7;stroke-dasharray:1.1 38.9;stroke-width:1.45;stroke-linecap:round}
+.fm-feedback{fill:none;stroke:#b99d93;stroke-width:1;stroke-dasharray:2 5;opacity:.29;transition:opacity .3s;vector-effect:non-scaling-stroke}
+.fm-feedback[data-active=true]{opacity:.76}
+@keyframes orbitalCurrent{to{stroke-dashoffset:-40}}
+@media(prefers-reduced-motion:no-preference){body:not([data-still=true]) #indexSheet[data-state=open] .fm-drift{animation:orbitalCurrent 12s linear infinite}}

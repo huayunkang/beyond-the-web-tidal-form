@@ -45,3 +45,7 @@
 @media(prefers-reduced-motion:reduce){#indexSheet{transition:none}}
 
 #spaceStage .fm-orbits ellipse{stroke:currentColor}#spaceStage .fm-node[data-focus=true] .fm-far{stroke:color-mix(in srgb,var(--hueInk) 70%,#efe7e8)}
+
+/* Long transition verses stay inside the focal column, clear of the lower-left satellite. */
+@media(max-width:620px) and (max-aspect-ratio:0.86){.mapLabel p{max-width:53vw;margin-inline:auto;text-wrap:balance}}
+@media(min-height:570px){.mapHeading #mapTrace[data-trace=true]{display:block;color:#cfb7a8}}

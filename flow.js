@@ -1,4 +1,4 @@
-/* ACT 02 — 渗流 / FLOW. WebGL2 host adapting the original MIT solver and source shaders; methods and sources:
+/* ACT I — 渗流 / FLOW. WebGL2 host adapting the original MIT solver and source shaders; methods and sources:
    GPU Gems Ch.38 (Mark J. Harris); Pavel Dobryakov, WebGL-Fluid-Simulation (2017, MIT; see licenses/PavelDoGreat-WebGL-Fluid-Simulation.MIT.txt). */
 (() => {
   'use strict';
@@ -264,7 +264,7 @@
   const source = {
     seed: `${seat}
     uniform int uMode;
-    uniform float uCells;
+    uniform float uCells, uPhase;
     uniform vec4 uArrival;
     float stripe(float signedDist,float phase) {
       float bell=exp(-pow(signedDist/.036,2.0));
@@ -277,7 +277,7 @@
     }
     void main(){
       vec2 p=opening(uv);
-      float r=length(p), a=atan(p.y,p.x);
+      float r=length(p), a=atan(p.y,p.x)+uPhase;
       if(uMode==0) {
         vec2 q=(uv-.5)*uRect;
         vec2 w=spin(q,vec2(-.23,.11),.43,.68)+spin(q,vec2(.26,-.075),.32,-.88)
@@ -486,7 +486,7 @@
           tex(s,'uA',old.dye.read,0); one(s,'uMul',1); out(s,fresh.dye.read);
         }else {
           const s=use('seed');
-          xy(s,'uRect',fresh.rect);one(s,'uCells',fresh.cells);one(s,'uMark',hue);
+          xy(s,'uRect',fresh.rect);one(s,'uCells',fresh.cells);one(s,'uPhase',f.memory?.origin ? (f.memory.origin%997)/997*1.5-.75 : 0);one(s,'uMark',hue);
           vec4(s,'uArrival',[mark[0],mark[1],mark[2],0]);
           int(s,'uMode',0);out(s,fresh.vel.read);
           int(s,'uMode',1);out(s,fresh.dye.read);
@@ -553,7 +553,7 @@
         const vel=[stroke.v[0]*stroke.power*.64/n,stroke.v[1]*stroke.power*.64/n,0];
         for(let i=1;i<=n;i++) splat(s,[px+(x-px)*i/n,py+(y-py)*i/n],vel,pigment,.0011+.0009*stroke.power);
         injections = n;
-        serial++; if(f.memory && f.input?.down) f.memory.impulse=Math.min(1,(f.memory.impulse||0)+.003+Math.hypot(...stroke.v)*.0001);
+        serial++; BeyondInheritance.stroke(f.memory,x,y,travel,dt);
       } else if(!f.reduced && steps%4===0 && modelClock>.45) {
         const clock=modelClock;
         const upright=s.ratio<1;

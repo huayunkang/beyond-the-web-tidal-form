@@ -172,9 +172,7 @@ function emergence(api){
   const m=f.memory||{},inp=f.input;
   if(!n){
         // Only the first entry samples the previous scene. Returning preserves the recipe and the user's feed.
-    const inherited=Number.isFinite(m.impulse)?Math.max(0,Math.min(1,m.impulse)):0;
-    if(!Number.isFinite(m.germKey))m.germKey=((f.mark?.x??.5)-.5)*7+((f.mark?.y??.5)-.5)*3+inherited*17.3;
-    if(!alloc([260,372,504][f.quality],m.germKey))return false;
+    if(!alloc([260,372,504][f.quality],BeyondInheritance.germ(m)))return false;
     target=feed=m.feed>0&&Number.isFinite(m.feed)?Math.min(.058,Math.max(.026,m.feed)):.045;
     seeds=m.seeds||0; substeps(120,-1,-1,false);
   }
@@ -190,7 +188,7 @@ function emergence(api){
   gl.uniform1i(vu.field,0);gl.uniform1i(vu.lettering,1);gl.uniform2f(vu.texel,1/n,1/n);gl.uniform2f(vu.size,f.width,f.height);
   gl.uniform2f(vu.lightAt,inp.x,inp.y);gl.uniform1f(vu.feed,feed);triangle(view);gl.activeTexture(gl.TEXTURE0);return true;
  }
- return {render,stats:()=>({module:'Gray–Scott · 双物质反应扩散 / 化学场浮雕',grid:n+' × '+n+' / F '+feed.toFixed(4)+' · K '+kill.toFixed(4),simulationSteps:steps,seedCount:seeds,feed,kill}),dispose(){if(finished)return;finished=true;tex.forEach(t=>gl.deleteTexture(t));fbo.forEach(t=>gl.deleteFramebuffer(t));gl.deleteTexture(lettering);gl.deleteProgram(sim);gl.deleteProgram(view)}};
+ return {render,stats:()=>({module:'Gray–Scott · 双物质反应扩散 / 化学场浮雕',grid:n+' × '+n+' / F '+feed.toFixed(4)+' · K '+kill.toFixed(4),simulationSteps:steps,seedCount:seeds,feed,kill}),dispose(){if(finished)return;finished=true;const final=steps&&tex[read];if(final)api.retainField(final);tex.forEach(t=>{if(t!==final)gl.deleteTexture(t)});fbo.forEach(t=>gl.deleteFramebuffer(t));gl.deleteTexture(lettering);gl.deleteProgram(sim);gl.deleteProgram(view)}};
 }
 (window.BeyondScenes ||= {}).emergence=emergence;
 })();
